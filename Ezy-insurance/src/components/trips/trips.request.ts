@@ -1,61 +1,65 @@
-import axiosInstance from "../../config/axiosInstance";
+import { baseAPI } from "../../config/api.ts";
 
 export interface CreateTripPayload {
-    primaryTravelerName: string;
-    destinationCountry: string;
-    startDate: string;
-    endDate: string;
-    travelerAge: number;
-    purpose: string;
-    travelers: number;
-    companions: Companion[];
-    policyId?: string;
-    notes?: string;
-}
-
-export interface Companion {
+  primaryTravelerName?: string;
+  destinationCountry: string;
+  startDate: string;
+  endDate: string;
+  travelerAge?: number;
+  travelers?: number;
+  purpose: string;
+  notes?: string;
+  policyId?: string;
+  status?: string;
+  companions?: Array<{
     firstName: string;
     lastName: string;
     relationship: string;
-    age: string;
+    age: number;
+  }>;
 }
 
-export interface TripFilters {
-    destinationCountry?: string;
-    purpose?: string;
-    status?: string;
-    startDateFrom?: string;
-    startDateTo?: string;
-    endDateFrom?: string;
-    endDateTo?: string;
-}
-
-const cleanFilters = (filters?: TripFilters) => {
-    if (!filters) {
-        return undefined;
-    }
-    return Object.fromEntries(
-        Object.entries(filters).filter(([, value]) => Boolean(value)),
-    );
+export type Companion = {
+  firstName: string;
+  lastName: string;
+  relationship: string;
+  age: number;
 };
 
+export interface TripFilters {
+  destinationCountry?: string;
+  purpose?: string;
+  status?: string;
+  startDateFrom?: string;
+  startDateTo?: string;
+  endDateFrom?: string;
+  endDateTo?: string;
+}
+
 export const tripsRequest = {
-    createTrip: async (payload: CreateTripPayload) => {
-        const response = await axiosInstance.post("/trips", payload);
-        return response.data;
-    },
+    getMyTrips: (filters?: Record<string, unknown>) =>
+        baseAPI.get("/trips/my-trips", { params: filters }),
 
-    getMyTrips: async (filters?: TripFilters) => {
-        const response = await axiosInstance.get("/trips/my-trips", {
-            params: cleanFilters(filters),
-        });
-        return response.data;
-    },
+    getAllTrips: (filters?: Record<string, unknown>) =>
+        baseAPI.get("/trips", { params: filters }),
 
-    getAllTrips: async (filters?: TripFilters) => {
-        const response = await axiosInstance.get("/trips", {
-            params: cleanFilters(filters),
-        });
-        return response.data;
-    },
+    createTrip: (data: unknown) => baseAPI.post("/trips", data),
+
+    updateTrip: (id: string, data: unknown) =>
+        baseAPI.patch(`/trips/${id}`, data),
+
+    cancelTrip: (id: string) => baseAPI.patch(`/trips/${id}/cancel`),
+
+    updateAmountStatus: (id: string, data: { amountStatus: string }) =>
+        baseAPI.patch(`/trips/${id}/amount-status`, data),
+
+    createClaim: (data: unknown) => baseAPI.post("/claims", data),
+
+    getClaims: (params?: Record<string, unknown>) =>
+        baseAPI.get("/claims", { params }),
+
+    getClaim: (id: string) => baseAPI.get(`/claims/${id}`),
+
+    updateClaim: (id: string, data: unknown) =>
+        baseAPI.patch(`/claims/${id}`, data),
 };

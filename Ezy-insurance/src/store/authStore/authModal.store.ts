@@ -71,7 +71,6 @@ export const useAuthStore = create<AuthStore>((set) => ({
 
     logout: () => {
         localStorage.removeItem("token");
-        localStorage.removeItem("accessToken");
         localStorage.removeItem("user");
 
         set({
