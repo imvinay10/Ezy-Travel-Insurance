@@ -1,3 +1,4 @@
+import DownloadIcon from "@mui/icons-material/Download";
 import {
     Alert,
     Chip,
@@ -14,10 +15,10 @@ import {
     TextField,
     Typography,
 } from "@mui/material";
+import moment from "moment";
 import { useMemo, useState } from "react";
 import { useAdminTrips } from "../../../hooks/admin/useAdminData";
 import { useUpdateTripPaymentStatus } from "../../../hooks/admin/useAdminTripMutations";
-import DownloadIcon from "@mui/icons-material/Download";
 import { downloadTripPDF } from "../../../utils/pdfGenerator";
 
 export default function AdminTripsPage() {
@@ -106,7 +107,11 @@ export default function AdminTripsPage() {
                                     )}
                                 </TableCell>
                                 <TableCell>
-                                    {trip.startDate} → {trip.endDate}
+                                    {moment(trip.startDate).format(
+                                        "DD-MM-YYYY",
+                                    )}{" "}
+                                    →{" "}
+                                    {moment(trip.endDate).format("DD-MM-YYYY")}
                                 </TableCell>
                                 <TableCell>{trip.travelers}</TableCell>
                                 <TableCell>
@@ -134,9 +139,13 @@ export default function AdminTripsPage() {
                                         }
                                         sx={{ minWidth: 110 }}
                                     >
-                                        <MenuItem value="PENDING">Pending</MenuItem>
+                                        <MenuItem value="PENDING">
+                                            Pending
+                                        </MenuItem>
                                         <MenuItem value="PAID">Paid</MenuItem>
-                                        <MenuItem value="OVERDUE">Overdue</MenuItem>
+                                        <MenuItem value="OVERDUE">
+                                            Overdue
+                                        </MenuItem>
                                     </Select>
                                 </TableCell>
                                 <TableCell>
@@ -146,7 +155,8 @@ export default function AdminTripsPage() {
                                             downloadTripPDF({
                                                 trip: {
                                                     id: trip.id,
-                                                    destinationCountry: trip.destination,
+                                                    destinationCountry:
+                                                        trip.destination,
                                                     startDate: trip.startDate,
                                                     endDate: trip.endDate,
                                                     travelers: trip.travelers,

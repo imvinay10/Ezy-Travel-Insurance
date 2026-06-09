@@ -19,3 +19,34 @@ export const useUpdateTripPaymentStatus = () => {
         },
     });
 };
+
+export const useApproveClaim = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: ({
+            id,
+            approvedAmount,
+            adminNotes,
+        }: {
+            id: string;
+            approvedAmount: number;
+            adminNotes: string;
+        }) => adminRequests.approveClaim(id, approvedAmount, adminNotes),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["admin-claims"] });
+        },
+    });
+};
+
+export const useDenyClaim = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: ({ id, rejectionReason }: { id: string; rejectionReason: string }) =>
+            adminRequests.denyClaim(id, rejectionReason),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["admin-claims"] });
+        },
+    });
+};

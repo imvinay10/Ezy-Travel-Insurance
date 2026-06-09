@@ -33,3 +33,9 @@ export const useAdminAnalytics = () =>
         queryKey: ["admin-analytics"],
         queryFn: adminRequests.getAnalytics,
     });
+
+export const useAdminClaims = (status?: string) =>
+    useQuery({
+        queryKey: ["admin-claims", status],
+        queryFn: () => adminRequests.getClaims(status),
+    });

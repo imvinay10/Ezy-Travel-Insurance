@@ -65,7 +65,8 @@ function LoginDialog() {
                 localStorage.setItem("user", JSON.stringify(user));
                 setAuth(token, user.role);
                 closeLogin();
-                navigate("/dashboard");
+                if (user.role === "ADMIN") return navigate("/admin/dashboard");
+                return navigate("/dashboard");
             }
         } catch (err: any) {
             setError(

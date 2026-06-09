@@ -16,6 +16,7 @@ const items = [
     { label: "Policies", path: "/admin/policies" },
     { label: "Destinations", path: "/admin/destinations" },
     { label: "Payments", path: "/admin/payments" },
+    { label: "Claims", path: "/admin/claims" },
     { label: "Analytics", path: "/admin/analytics" },
 ];
 

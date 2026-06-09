@@ -76,4 +76,23 @@ export const adminRequests = {
         const { data } = await axiosInstance.get("/admin/analytics");
         return data;
     },
+    getClaims: async (status?: string) => {
+        const { data } = await axiosInstance.get("/admin/claims", {
+            params: { status },
+        });
+        return data;
+    },
+    approveClaim: async (id: string, approvedAmount: number, adminNotes: string) => {
+        const { data } = await axiosInstance.patch(`/admin/claims/${id}/approve`, {
+            approvedAmount,
+            adminNotes,
+        });
+        return data;
+    },
+    denyClaim: async (id: string, rejectionReason: string) => {
+        const { data } = await axiosInstance.patch(`/admin/claims/${id}/deny`, {
+            rejectionReason,
+        });
+        return data;
+    },
 };

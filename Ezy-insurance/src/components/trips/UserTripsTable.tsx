@@ -39,8 +39,8 @@ import {
     useUpdateTrip,
 } from "../../hooks/trips/trip.hooks";
 import { downloadTripPDF } from "../../utils/pdfGenerator";
-import type { TripFilters } from "./trips.request";
 import ClaimDialog from "./ClaimDialog";
+import type { TripFilters } from "./trips.request";
 
 interface TripUser {
     id: string;
@@ -342,22 +342,17 @@ function TripRow({ trip }: { trip: Trip }) {
                                         </>
                                     )}
 
-                                {trip.status === "ACTIVE" &&
-                                    !isEditing && (
-                                        <Button
-                                            variant="outlined"
-                                            size="small"
-                                            startIcon={
-                                                <MonetizationOnIcon />
-                                            }
-                                            onClick={() =>
-                                                setShowClaimDialog(true)
-                                            }
-                                            color="secondary"
-                                        >
-                                            Claim Insurance
-                                        </Button>
-                                    )}
+                                {trip.status === "ACTIVE" && !isEditing && (
+                                    <Button
+                                        variant="outlined"
+                                        size="small"
+                                        startIcon={<MonetizationOnIcon />}
+                                        onClick={() => setShowClaimDialog(true)}
+                                        color="secondary"
+                                    >
+                                        Claim Insurance
+                                    </Button>
+                                )}
 
                                 {isEditing && (
                                     <Button
@@ -527,20 +522,69 @@ function TripRow({ trip }: { trip: Trip }) {
                                     )}
 
                                     {claimStatus && (
-                                        <Typography>
-                                            <strong>Claim Status:</strong>{" "}
-                                            <Chip
-                                                size="small"
-                                                label={claimStatus}
-                                                color={
-                                                    claimStatus === "PAID"
-                                                        ? "success"
-                                                        : claimStatus === "REJECTED"
-                                                          ? "error"
-                                                          : "default"
-                                                }
-                                            />
-                                        </Typography>
+                                        <>
+                                            <Typography>
+                                                <strong>Claim Status:</strong>{" "}
+                                                <Chip
+                                                    size="small"
+                                                    label={claimStatus}
+                                                    color={
+                                                        claimStatus ===
+                                                        "APPROVED"
+                                                            ? "success"
+                                                            : claimStatus ===
+                                                                "REJECTED"
+                                                              ? "error"
+                                                              : "warning"
+                                                    }
+                                                />
+                                            </Typography>
+                                            {latestClaim?.status ===
+                                                "APPROVED" &&
+                                                latestClaim?.approvedAmount && (
+                                                    <Typography>
+                                                        <strong>
+                                                            Approved Amount:
+                                                        </strong>{" "}
+                                                        ₹
+                                                        {Number(
+                                                            latestClaim.approvedAmount,
+                                                        ).toLocaleString()}
+                                                    </Typography>
+                                                )}
+                                            {latestClaim?.status ===
+                                                "APPROVED" &&
+                                                latestClaim?.adminNotes && (
+                                                    <Typography>
+                                                        <strong>
+                                                            Admin Explanation:
+                                                        </strong>{" "}
+                                                        {latestClaim.adminNotes}
+                                                    </Typography>
+                                                )}
+                                            {latestClaim?.status ===
+                                                "REJECTED" &&
+                                                latestClaim?.rejectionReason && (
+                                                    <Typography>
+                                                        <strong>
+                                                            Rejection Reason:
+                                                        </strong>{" "}
+                                                        {
+                                                            latestClaim.rejectionReason
+                                                        }
+                                                    </Typography>
+                                                )}
+                                            {latestClaim?.decisionDate && (
+                                                <Typography>
+                                                    <strong>
+                                                        Decision Date:
+                                                    </strong>{" "}
+                                                    {new Date(
+                                                        latestClaim.decisionDate,
+                                                    ).toLocaleDateString()}
+                                                </Typography>
+                                            )}
+                                        </>
                                     )}
 
                                     <Typography>

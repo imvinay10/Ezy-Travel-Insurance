@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import AuthSuccess from "./components/authSuccess/AuthSuccess";
 import AdminLayout from "./components/layout/AdminLayout";
 import AdminAnalyticsPage from "./modules/admin/analytics/AdminAnalyticsPage";
+import AdminClaimsPage from "./modules/admin/claims/AdminClaimsPage";
 import AdminDashboardPage from "./modules/admin/dashboard/AdminDashboardPage";
 import AdminDestinationsPage from "./modules/admin/destinations/AdminDestinationsPage";
 import AdminPaymentsPage from "./modules/admin/payments/AdminPaymentsPage";
@@ -23,6 +24,16 @@ function RequireAuth({ children }: { children: ReactNode }) {
     return children;
 }
 
+function DashboardRedirect() {
+    const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+    if (user?.role === "admin") {
+        return <Navigate to="/admin/dashboard" replace />;
+    }
+
+    return <UserDashboard />;
+}
+
 function App() {
     return (
         <Routes>
@@ -34,7 +45,7 @@ function App() {
                 path="/dashboard"
                 element={
                     <RequireAuth>
-                        <UserDashboard />
+                        <DashboardRedirect />
                     </RequireAuth>
                 }
             />
@@ -99,6 +110,16 @@ function App() {
                     <RequireAuth>
                         <AdminLayout>
                             <AdminPaymentsPage />
+                        </AdminLayout>
+                    </RequireAuth>
+                }
+            />
+            <Route
+                path="/admin/claims"
+                element={
+                    <RequireAuth>
+                        <AdminLayout>
+                            <AdminClaimsPage />
                         </AdminLayout>
                     </RequireAuth>
                 }
