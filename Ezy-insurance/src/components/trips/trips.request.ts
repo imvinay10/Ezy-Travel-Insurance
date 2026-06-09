@@ -36,6 +36,15 @@ export interface TripFilters {
   endDateTo?: string;
 }
 
+export interface CreateClaimPayload {
+  tripId: string;
+  incidentDescription: string;
+  incidentDate: string;
+  claimedAmount?: number;
+  documents?: string;
+  insurancePolicyId?: string;
+}
+
 export const tripsRequest = {
     getMyTrips: (filters?: Record<string, unknown>) =>
         baseAPI.get("/trips/my-trips", { params: filters }),
@@ -62,4 +71,10 @@ export const tripsRequest = {
 
     updateClaim: (id: string, data: unknown) =>
         baseAPI.patch(`/claims/${id}`, data),
+};
+
+export const usersRequest = {
+    getActivePolicy: () => baseAPI.get("/users/policies/active"),
+    getMyPolicies: () => baseAPI.get("/users/policies"),
+    purchasePolicy: (data: { policyId: string }) => baseAPI.post("/users/policies/purchase", data),
 };

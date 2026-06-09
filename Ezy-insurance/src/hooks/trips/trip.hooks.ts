@@ -4,6 +4,7 @@ import {
     type CreateTripPayload,
     type TripFilters,
     tripsRequest,
+    usersRequest,
 } from "../../components/trips/trips.request";
 
 export const useCreateTrip = () => {
@@ -105,3 +106,29 @@ export function useClaim(id: string) {
         enabled: !!id,
     });
 }
+
+export const useActiveUserPolicy = () => {
+    return useQuery({
+        queryKey: ["active-user-policy"],
+        queryFn: () => usersRequest.getActivePolicy().then((res) => res.data),
+    });
+};
+
+export const useMyPolicies = () => {
+    return useQuery({
+        queryKey: ["my-policies"],
+        queryFn: () => usersRequest.getMyPolicies().then((res) => res.data),
+    });
+};
+
+export const usePurchasePolicy = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (policyId: string) => usersRequest.purchasePolicy({ policyId }),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["active-user-policy"] });
+            queryClient.invalidateQueries({ queryKey: ["my-policies"] });
+        },
+    });
+};

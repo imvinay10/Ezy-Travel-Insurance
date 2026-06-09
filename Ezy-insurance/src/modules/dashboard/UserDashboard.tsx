@@ -2,12 +2,14 @@ import { useMemo, useState } from "react";
 
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import Stack from "@mui/material/Stack";
 
 import { Button, ToggleButton, ToggleButtonGroup } from "@mui/material";
 import AppHeader from "../../components/layout/AppHeader";
 import RecentPolicies from "../../components/recentPolicies/RecentPolicies";
 import StatsCards from "../../components/StatsCard/StatsCard";
 import CreateTripDialog from "../../components/trips/CreateTripDialog";
+import LongTermPolicyDialog from "../../components/policies/LongTermPolicyDialog";
 import type { TripFilters } from "../../components/trips/trips.request";
 import UserTripsTable from "../../components/trips/UserTripsTable";
 import UpcomingTrips from "../../components/UpcomingTrips/UpcomingTrips";
@@ -48,6 +50,7 @@ function UserDashboard() {
     const { user } = useAuthStore();
 
     const openCreateTrip = useDialogStore((state) => state.openCreateTrip);
+    const openBuyPolicy = useDialogStore((state) => state.openBuyPolicy);
 
     const tripFilters = useMemo<TripFilters>(() => {
         const today = new Date();
@@ -79,6 +82,7 @@ function UserDashboard() {
             <AppHeader />
 
             <CreateTripDialog />
+            <LongTermPolicyDialog />
 
             <Box
                 sx={{
@@ -111,15 +115,27 @@ function UserDashboard() {
                         </Typography> */}
                     </Typography>
 
-                    <Button
-                        variant="contained"
-                        onClick={openCreateTrip}
-                        sx={{
-                            backgroundColor: "#f0954f",
-                        }}
-                    >
-                        Plan New Trip
-                    </Button>
+                    <Stack direction="row" spacing={2}>
+                        <Button
+                            variant="outlined"
+                            onClick={openBuyPolicy}
+                            sx={{
+                                borderColor: "#f0954f",
+                                color: "#f0954f",
+                            }}
+                        >
+                            Buy Long-Term Policy
+                        </Button>
+                        <Button
+                            variant="contained"
+                            onClick={openCreateTrip}
+                            sx={{
+                                backgroundColor: "#f0954f",
+                            }}
+                        >
+                            Plan New Trip
+                        </Button>
+                    </Stack>
                 </Box>
 
                 <Box

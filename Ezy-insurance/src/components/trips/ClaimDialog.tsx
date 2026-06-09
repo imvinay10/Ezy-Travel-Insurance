@@ -7,16 +7,18 @@ import {
     DialogActions,
     DialogContent,
     DialogTitle,
+    MenuItem,
     TextField,
 } from "@mui/material";
 
-import { useCreateClaim } from "../../hooks/trips/trip.hooks";
+import { useCreateClaim, useMyPolicies } from "../../hooks/trips/trip.hooks";
 
 interface ClaimFormData {
     incidentDescription: string;
     incidentDate: string;
     claimedAmount: string;
     documents: string;
+    insurancePolicyId: string;
 }
 
 interface ClaimDialogProps {
@@ -25,15 +27,28 @@ interface ClaimDialogProps {
     tripId: string;
 }
 
+interface UserPolicy {
+    id: string;
+    policyId: string;
+    policy: {
+        id: string;
+        name: string;
+        coverageAmount: number;
+    };
+    expiryDate: string;
+}
+
 function ClaimDialog({ open, onClose, tripId }: ClaimDialogProps) {
     const [formData, setFormData] = useState<ClaimFormData>({
         incidentDescription: "",
         incidentDate: "",
         claimedAmount: "",
         documents: "",
+        insurancePolicyId: "",
     });
 
     const createClaimMutation = useCreateClaim();
+    const { data: myPolicies = [] } = useMyPolicies();
 
     const handleSubmit = async () => {
         try {
@@ -45,12 +60,14 @@ function ClaimDialog({ open, onClose, tripId }: ClaimDialogProps) {
                     ? Number(formData.claimedAmount)
                     : undefined,
                 documents: formData.documents || undefined,
+                insurancePolicyId: formData.insurancePolicyId || undefined,
             });
             setFormData({
                 incidentDescription: "",
                 incidentDate: "",
                 claimedAmount: "",
                 documents: "",
+                insurancePolicyId: "",
             });
             onClose();
         } catch (err) {
@@ -64,6 +81,10 @@ function ClaimDialog({ open, onClose, tripId }: ClaimDialogProps) {
             [field]: e.target.value,
         }));
     };
+
+    const policiesWithTrip = (myPolicies as UserPolicy[]).filter(
+        (userPolicy) => new Date(userPolicy.expiryDate) > new Date()
+    );
 
     return (
         <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
@@ -108,6 +129,23 @@ function ClaimDialog({ open, onClose, tripId }: ClaimDialogProps) {
                         onChange={handleChange("documents")}
                         placeholder="Paste document links or reference numbers"
                     />
+                    {policiesWithTrip.length > 0 && (
+                        <TextField
+                            select
+                            fullWidth
+                            label="Insurance Policy"
+                            value={formData.insurancePolicyId}
+                            onChange={handleChange("insurancePolicyId")}
+                            helperText="Select which policy to file the claim against (leave empty for trip's assigned policy)"
+                        >
+                            <MenuItem value="">Trip's assigned policy</MenuItem>
+                            {policiesWithTrip.map((userPolicy) => (
+                                <MenuItem key={userPolicy.id} value={userPolicy.policyId}>
+                                    {userPolicy.policy.name} - Coverage: ₹{Number(userPolicy.policy.coverageAmount).toLocaleString()}
+                                </MenuItem>
+                            ))}
+                        </TextField>
+                    )}
                 </Box>
             </DialogContent>
             <DialogActions>

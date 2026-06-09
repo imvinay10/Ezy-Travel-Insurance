@@ -27,6 +27,11 @@ interface Claim {
     id: string;
     userId: string;
     tripId: string;
+    insurancePolicyId?: string;
+    insurancePolicy?: {
+        id: string;
+        name: string;
+    };
     claimedAmount?: number;
     status: string;
     createdAt: string;
@@ -106,6 +111,7 @@ export default function AdminClaimsPage() {
                         <TableRow>
                             <TableCell>User</TableCell>
                             <TableCell>Trip</TableCell>
+                            <TableCell>Policy</TableCell>
                             <TableCell>Claimed</TableCell>
                             <TableCell>Status</TableCell>
                             <TableCell>Submitted</TableCell>
@@ -113,7 +119,7 @@ export default function AdminClaimsPage() {
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {claims.map((claim) => (
+                        {claims.map((claim: Claim) => (
                             <TableRow key={claim.id}>
                                 <TableCell>
                                     {claim.user?.firstName
@@ -130,6 +136,13 @@ export default function AdminClaimsPage() {
                                 </TableCell>
                                 <TableCell>
                                     {claim.trip?.destinationCountry || claim.tripId}
+                                </TableCell>
+                                <TableCell>
+                                    {claim.insurancePolicy?.name
+                                        ? claim.insurancePolicy.name
+                                        : claim.trip?.destinationCountry
+                                            ? "Trip Policy"
+                                            : "-"}
                                 </TableCell>
                                 <TableCell>
                                     {claim.claimedAmount

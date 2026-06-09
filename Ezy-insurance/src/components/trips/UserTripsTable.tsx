@@ -276,7 +276,7 @@ function TripRow({ trip }: { trip: Trip }) {
                                 Trip Details
                             </Typography>
 
-                            {isCoolingOffActive && (
+                            {isCoolingOffActive && trip.status !== "ACTIVE" && (
                                 <Alert severity="info" sx={{ mb: 2 }}>
                                     <Typography variant="body2">
                                         <strong>

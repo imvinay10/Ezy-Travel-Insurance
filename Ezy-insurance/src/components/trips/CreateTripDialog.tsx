@@ -22,7 +22,7 @@ import travelBg from "../../assets/airplane_icon.png";
 import type { Destination } from "../../hooks/destinations/destination.hooks";
 import { useDestinations } from "../../hooks/destinations/destination.hooks";
 import { usePolicies } from "../../hooks/policies/policy.hooks";
-import { useCreateTrip } from "../../hooks/trips/trip.hooks";
+import { useCreateTrip, useActiveUserPolicy } from "../../hooks/trips/trip.hooks";
 import { useDialogStore } from "../../store/dialog.store";
 import type { Policy } from "../policies/policies.request";
 import type { Companion } from "./trips.request";
@@ -47,6 +47,7 @@ function CreateTripDialog() {
     const { data: policies = [], isLoading: isLoadingPolicies } = usePolicies();
     const { data: destinations = [], isLoading: isLoadingDestinations } =
         useDestinations();
+    const { data: activeUserPolicy, isLoading: isLoadingActivePolicy } = useActiveUserPolicy();
 
     const [formData, setFormData] = useState({
         primaryTravelerName: "",
@@ -61,11 +62,11 @@ function CreateTripDialog() {
         companions: [] as Companion[],
     });
 
-    const [newCompanion, setNewCompanion] = useState({
+const [newCompanion, setNewCompanion] = useState({
         firstName: "",
         lastName: "",
         relationship: "",
-        age: "",
+        age: 0,
     });
 
     const selectedPolicy = policies.find(
@@ -105,6 +106,8 @@ function CreateTripDialog() {
 
         return selectedPolicy.premiumAmount * totalMembers * tripDays;
     }, [selectedPolicy, totalMembers, tripDays]);
+
+    const hasActiveLongTermPolicy = activeUserPolicy && activeUserPolicy.policy && !isLoadingActivePolicy;
 
     const handleChange = (field: string, value: string | number) => {
         if (field === "travelers") {
@@ -156,7 +159,6 @@ function CreateTripDialog() {
             new Date(formData.startDate).getTime()
         );
     }, [formData.startDate, formData.endDate]);
-    console.log("Form Data:", formData);
 
     const handleCreateTrip = async () => {
         if (isDateRangeInvalid) {
@@ -172,7 +174,7 @@ function CreateTripDialog() {
                 travelerAge: Number(formData.travelerAge),
                 purpose: formData.purpose,
                 travelers: Number(formData.travelers),
-                policyId: formData.policyId,
+                policyId: formData.policyId || undefined,
                 notes: formData.notes,
                 companions: formData.companions,
             });
@@ -302,29 +304,54 @@ function CreateTripDialog() {
                             Choose Policy
                         </Typography>
 
-                        <Alert
-                            severity="info"
-                            sx={{
-                                mb: 2,
-                                borderRadius: 2,
-                            }}
-                        >
-                            Choose carefully. Once the trip is created, the
-                            selected policy and premium amount cannot be changed
-                            for that trip.
-                        </Alert>
+                        {hasActiveLongTermPolicy && (
+                            <Alert
+                                severity="success"
+                                sx={{
+                                    mb: 2,
+                                    borderRadius: 2,
+                                }}
+                            >
+                                You have an active long-term policy:{" "}
+                                <strong>{activeUserPolicy.policy.name}</strong>.
+                                This policy will be automatically applied to your trip.
+                                Selecting a short-term policy below is optional.
+                            </Alert>
+                        )}
+
+                        {!hasActiveLongTermPolicy && (
+                            <Alert
+                                severity="info"
+                                sx={{
+                                    mb: 2,
+                                    borderRadius: 2,
+                                }}
+                            >
+                                Choose carefully. Once the trip is created, the
+                                selected policy and premium amount cannot be changed
+                                for that trip.
+                            </Alert>
+                        )}
 
                         <TextField
                             select
                             fullWidth
-                            label="Policy"
+                            label={hasActiveLongTermPolicy ? "Optional Short-term Policy (for trip-specific coverage)" : "Policy"}
                             value={formData.policyId}
                             disabled={isLoadingPolicies}
                             onChange={(e) =>
                                 handleChange("policyId", e.target.value)
                             }
+                            helperText={hasActiveLongTermPolicy ? "Leave empty to use your active long-term policy" : ""}
                         >
-                            {policies.map((policy: Policy) => (
+                            <MenuItem value="">
+                                {hasActiveLongTermPolicy
+                                    ? "Use active long-term policy"
+                                    : "Select a policy"}
+                            </MenuItem>
+                            {policies
+                                .filter((policy: Policy) => policy.policyType === 'ONE_TIME_TRIP')
+                                .map((policy: Policy) => (
                                 <MenuItem key={policy.id} value={policy.id}>
                                     {policy.name} - Premium{" "}
                                     {formatMoney(
@@ -709,7 +736,7 @@ function CreateTripDialog() {
                                     onChange={(e) =>
                                         setNewCompanion((p) => ({
                                             ...p,
-                                            age: e.target.value,
+                                            age: Number(e.target.value),
                                         }))
                                     }
                                 />
@@ -761,7 +788,7 @@ function CreateTripDialog() {
                                                 firstName: "",
                                                 lastName: "",
                                                 relationship: "",
-                                                age: "",
+                                                age: 0,
                                             });
                                         }
                                     }}
@@ -825,8 +852,8 @@ function CreateTripDialog() {
                     }}
                     disabled={
                         createTripMutation.isPending ||
-                        !formData.policyId ||
-                        isDateRangeInvalid
+                        isDateRangeInvalid ||
+                        (!hasActiveLongTermPolicy && !formData.policyId)
                     }
                     sx={{
                         backgroundColor: "#f0954f",
